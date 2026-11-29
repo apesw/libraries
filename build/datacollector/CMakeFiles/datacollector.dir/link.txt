@@ -1,0 +1,2 @@
+/usr/bin/ar qc libdatacollector.a CMakeFiles/datacollector.dir/src/data_collector.cpp.o CMakeFiles/datacollector.dir/src/data_processor.cpp.o CMakeFiles/datacollector.dir/src/crawler_engine.cpp.o CMakeFiles/datacollector.dir/src/data_validator.cpp.o
+/usr/bin/ranlib libdatacollector.a

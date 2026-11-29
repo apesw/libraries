@@ -1,0 +1,15 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/cylkan/source/libraries/build/cmake_install.cmake",
+		"/home/cylkan/source/libraries/build/interfaces/cmake_install.cmake",
+		"/home/cylkan/source/libraries/build/models/cmake_install.cmake",
+		"/home/cylkan/source/libraries/build/core/cmake_install.cmake",
+		"/home/cylkan/source/libraries/build/core/test/cmake_install.cmake",
+		"/home/cylkan/source/libraries/build/datacollector/cmake_install.cmake",
+		"/home/cylkan/source/libraries/build/training/cmake_install.cmake",
+		"/home/cylkan/source/libraries/build/common/cmake_install.cmake",
+		"/home/cylkan/source/libraries/build/utils/cmake_install.cmake"
+	],
+	"Parallel" : false
+}
