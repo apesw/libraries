@@ -1,2 +1,0 @@
-/usr/bin/ar qc libcore.a CMakeFiles/core.dir/src/orchestrator.cpp.o CMakeFiles/core.dir/src/paths.cpp.o CMakeFiles/core.dir/src/process_manager.cpp.o CMakeFiles/core.dir/src/gpu_manager.cpp.o
-/usr/bin/ranlib libcore.a
