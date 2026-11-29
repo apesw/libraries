@@ -12,3 +12,5 @@ target_link_libraries(test_core
         GTest::gtest_main
         core
 )
+
+set_property(GLOBAL APPEND PROPERTY TEST_EXECUTABLES test_core)

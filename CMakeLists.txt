@@ -39,9 +39,20 @@ add_subdirectory(training)
 
 # Additional functionality
 # for commonly used functionality
-
-add_subdirectory(common)
+#add_subdirectory(common)
 
 # Utilities
-
 add_subdirectory(utils)
+
+if(BUILD_TESTING)
+    get_property(TEST_EXECUTABLES GLOBAL PROPERTY TEST_EXECUTABLES)
+
+    add_custom_target(run_tests ALL
+        COMMAND ${CMAKE_CTEST_COMMAND} --output-on-failure
+        WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
+        COMMENT "Running tests")
+
+    if(TEST_EXECUTABLES)
+        add_dependencies(run_tests ${TEST_EXECUTABLES})
+    endif()
+endif()

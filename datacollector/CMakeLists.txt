@@ -14,3 +14,5 @@ target_link_libraries(datacollector
     PUBLIC
         core
 )
+
+add_subdirectory(test)
