@@ -2,21 +2,21 @@
 #ifndef COMPUTE_KERNEL_H
 #define COMPUTE_KERNEL_H
 
+#include <functional>
 #include <string>
 #include <unordered_map>
-#include <functional>
 
 #include "compute_types.hpp"
 
 class IComputeKernel {
-public:
+  public:
     using InputMap = std::unordered_map<std::string, std::string>;
 
     // Event callbacks
     using StartedCallback = std::function<void()>;
     using ProgressCallback = std::function<void(double)>;
     using CompletedCallback = std::function<void()>;
-    using FailedCallback = std::function<void(const std::string &)>;
+    using FailedCallback = std::function<void(const std::string&)>;
     using CancelledCallback = std::function<void()>;
 
     virtual ~IComputeKernel() = default;
@@ -25,7 +25,7 @@ public:
     virtual std::string kernelName() const = 0;
 
     // Execution
-    virtual void execute(const InputMap &input) = 0;
+    virtual void execute(const InputMap& input) = 0;
     virtual void cancel() = 0;
     virtual bool isExecuting() const = 0;
     virtual ComputePriority getPriority() const = 0;
@@ -51,7 +51,7 @@ public:
         executionCancelledCallback_ = std::move(callback);
     }
 
-protected:
+  protected:
     // Event notification helpers
     void notifyExecutionStarted() {
         if (executionStartedCallback_)
@@ -68,7 +68,7 @@ protected:
             executionCompletedCallback_();
     }
 
-    void notifyExecutionFailed(const std::string &error) {
+    void notifyExecutionFailed(const std::string& error) {
         if (executionFailedCallback_)
             executionFailedCallback_(error);
     }
@@ -78,7 +78,7 @@ protected:
             executionCancelledCallback_();
     }
 
-private:
+  private:
     StartedCallback executionStartedCallback_;
     ProgressCallback executionProgressCallback_;
     CompletedCallback executionCompletedCallback_;

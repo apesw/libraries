@@ -1,20 +1,21 @@
 #include "process_manager.hpp"
 
 #include <algorithm>
-#include <iostream>
-#include <unistd.h>
-#include <sys/wait.h>
-#include <signal.h>
 #include <cstdlib>
 #include <cstring>
+#include <iostream>
+#include <signal.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
-ProcessManager::ProcessManager() { }
+ProcessManager::ProcessManager() {}
 
 ProcessManager::~ProcessManager() {
     stopAllJobs();
 }
 
-void ProcessManager::registerJob(const std::string &id, const std::string &program, const std::vector<std::string> &args) {
+void ProcessManager::registerJob(const std::string& id, const std::string& program,
+                                 const std::vector<std::string>& args) {
     if (jobExists(id)) {
         std::cerr << "Job already registered: " << id << "\n";
         return;
@@ -30,32 +31,35 @@ void ProcessManager::registerJob(const std::string &id, const std::string &progr
     std::cout << "Registered job: " << id << " Program: " << program << "\n";
 }
 
-void ProcessManager::startJob(const std::string &id) {
-    ProcessJob *job = findJob(id);
+void ProcessManager::startJob(const std::string& id) {
+    ProcessJob* job = findJob(id);
     if (!job) {
         std::cerr << "Job not found: " << id << "\n";
-        if (onJobError_) onJobError_(id, "Job not found");
+        if (onJobError_)
+            onJobError_(id, "Job not found");
         return;
     }
 
     if (job->running) {
         std::cerr << "Job already running: " << id << "\n";
-        if (onJobError_) onJobError_(id, "Job already running");
+        if (onJobError_)
+            onJobError_(id, "Job already running");
         return;
     }
 
     pid_t pid = fork();
     if (pid < 0) {
         std::cerr << "Failed to fork process for job: " << id << "\n";
-        if (onJobError_) onJobError_(id, "Failed to start process");
+        if (onJobError_)
+            onJobError_(id, "Failed to start process");
         return;
     }
 
     if (pid == 0) {
         // Child process
-        const char *program = job->program.c_str();
-        char *argv[job->arguments.size() + 2];
-        
+        const char* program = job->program.c_str();
+        char* argv[job->arguments.size() + 2];
+
         argv[0] = const_cast<char*>(program);
         for (size_t i = 0; i < job->arguments.size(); ++i) {
             argv[i + 1] = const_cast<char*>(job->arguments[i].c_str());
@@ -71,14 +75,15 @@ void ProcessManager::startJob(const std::string &id) {
         job->running = true;
         job->available = false;
         job->processId = pid;
-        
+
         std::cout << "Started job: " << id << " (PID " << pid << ")\n";
-        if (onJobStarted_) onJobStarted_(id);
+        if (onJobStarted_)
+            onJobStarted_(id);
     }
 }
 
-void ProcessManager::stopJob(const std::string &id) {
-    ProcessJob *job = findJob(id);
+void ProcessManager::stopJob(const std::string& id) {
+    ProcessJob* job = findJob(id);
     if (!job) {
         std::cerr << "Job not found: " << id << "\n";
         return;
@@ -90,7 +95,7 @@ void ProcessManager::stopJob(const std::string &id) {
     }
 
     pid_t pid = job->processId;
-    
+
     // Try to terminate gracefully
     if (kill(pid, SIGTERM) == 0) {
         // Wait up to 3 seconds for graceful termination
@@ -113,30 +118,30 @@ void ProcessManager::stopJob(const std::string &id) {
     job->running = false;
     job->available = true;
     job->processId = -1;
-    
+
     std::cout << "Stopped job: " << id << "\n";
 }
 
 void ProcessManager::stopAllJobs() {
-    for (auto &job : jobs_) {
+    for (auto& job : jobs_) {
         if (job.running) {
             stopJob(job.id);
         }
     }
 }
 
-bool ProcessManager::isJobRunning(const std::string &id) const {
-    const ProcessJob *job = findJob(id);
+bool ProcessManager::isJobRunning(const std::string& id) const {
+    const ProcessJob* job = findJob(id);
     return job && job->running;
 }
 
-bool ProcessManager::jobExists(const std::string &id) const {
+bool ProcessManager::jobExists(const std::string& id) const {
     return findJob(id) != nullptr;
 }
 
 void ProcessManager::printJobStatus() const {
     std::cout << "\n=== Job Status ===\n";
-    for (const auto &job : jobs_) {
+    for (const auto& job : jobs_) {
         std::cout << "ID: " << job.id << " | "
                   << "Status: " << (job.running ? "RUNNING" : "STOPPED") << " | "
                   << "Program: " << job.program << "\n";
@@ -144,14 +149,12 @@ void ProcessManager::printJobStatus() const {
     std::cout << "==================\n\n";
 }
 
-ProcessManager::ProcessJob* ProcessManager::findJob(const std::string &id) {
-    auto it = std::find_if(jobs_.begin(), jobs_.end(),
-                          [&id](const ProcessJob &job) { return job.id == id; });
+ProcessManager::ProcessJob* ProcessManager::findJob(const std::string& id) {
+    auto it = std::find_if(jobs_.begin(), jobs_.end(), [&id](const ProcessJob& job) { return job.id == id; });
     return (it != jobs_.end()) ? &(*it) : nullptr;
 }
 
-const ProcessManager::ProcessJob* ProcessManager::findJob(const std::string &id) const {
-    auto it = std::find_if(jobs_.begin(), jobs_.end(),
-                          [&id](const ProcessJob &job) { return job.id == id; });
+const ProcessManager::ProcessJob* ProcessManager::findJob(const std::string& id) const {
+    auto it = std::find_if(jobs_.begin(), jobs_.end(), [&id](const ProcessJob& job) { return job.id == id; });
     return (it != jobs_.end()) ? &(*it) : nullptr;
 }

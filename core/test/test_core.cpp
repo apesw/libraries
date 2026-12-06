@@ -1,4 +1,4 @@
-/* 
+/*
     This is a test file for running library specific tests.
     This file uses google test, so you need to install googletest (gtest) on your system.
 */
@@ -8,16 +8,12 @@
 #include <gtest/gtest.h>
 
 TEST(Orchestrator, FirstTest) {
-    EXPECT_EQ(4+4, 8);
+    EXPECT_EQ(4 + 4, 8);
 }
 
-TEST(Orchestrator, NotInitialized)
-{
+TEST(Orchestrator, NotInitialized) {
     EXPECT_FALSE(false);
     Orchestrator orchestrator;
-    
-    EXPECT_FALSE(orchestrator.isInitialized());
-    
-    
 
+    EXPECT_FALSE(orchestrator.isInitialized());
 }

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <string>
-#include <map>
 #include <functional>
+#include <map>
+#include <string>
 
 struct Message {
     std::string target;
@@ -11,21 +11,29 @@ struct Message {
 };
 
 class Communication {
-public:
-    using MessageSentCallback = std::function<void(const std::string &target, const std::string &type, const std::map<std::string, std::string> &data)>;
-    using MessageReceivedCallback = std::function<void(const std::string &source, const std::string &type, const std::map<std::string, std::string> &data)>;
+  public:
+    using MessageSentCallback = std::function<void(const std::string& target, const std::string& type,
+                                                   const std::map<std::string, std::string>& data)>;
+    using MessageReceivedCallback = std::function<void(const std::string& source, const std::string& type,
+                                                       const std::map<std::string, std::string>& data)>;
 
     Communication() {}
 
-    void sendMessage(const std::string &target, const std::string &type, const std::map<std::string, std::string> &data) {
-        if (onMessageSent_) onMessageSent_(target, type, data);
+    void sendMessage(const std::string& target, const std::string& type,
+                     const std::map<std::string, std::string>& data) {
+        if (onMessageSent_)
+            onMessageSent_(target, type, data);
     }
 
     // Callback registration
-    void setMessageSentCallback(MessageSentCallback callback) { onMessageSent_ = callback; }
-    void setMessageReceivedCallback(MessageReceivedCallback callback) { onMessageReceived_ = callback; }
+    void setMessageSentCallback(MessageSentCallback callback) {
+        onMessageSent_ = callback;
+    }
+    void setMessageReceivedCallback(MessageReceivedCallback callback) {
+        onMessageReceived_ = callback;
+    }
 
-private:
+  private:
     MessageSentCallback onMessageSent_;
     MessageReceivedCallback onMessageReceived_;
 };

@@ -1,43 +1,37 @@
 
 #include "paths.hpp"
 
-#include <filesystem>
-#include <system_error>
-#include <sstream>
 #include <cstdlib>
+#include <filesystem>
+#include <sstream>
+#include <system_error>
 
 namespace fs = std::filesystem;
 
 // Constructor
-PathManager::PathManager()
-{
+PathManager::PathManager() {
     resetToDefaults();
 }
 
 // Set paths
-void PathManager::setModelsPath(const std::string &path)
-{
+void PathManager::setModelsPath(const std::string& path) {
     modelsPath_ = fs::path(path).lexically_normal().string();
 }
 
-void PathManager::setTrainingDataPath(const std::string &path)
-{
+void PathManager::setTrainingDataPath(const std::string& path) {
     trainingDataPath_ = fs::path(path).lexically_normal().string();
 }
 
-void PathManager::setLearningDataPath(const std::string &path)
-{
+void PathManager::setLearningDataPath(const std::string& path) {
     learningDataPath_ = fs::path(path).lexically_normal().string();
 }
 
-void PathManager::setResearchDataPath(const std::string &path)
-{
+void PathManager::setResearchDataPath(const std::string& path) {
     researchDataPath_ = fs::path(path).lexically_normal().string();
 }
 
 // Path validation
-bool PathManager::pathExists(const std::string &path) const
-{
+bool PathManager::pathExists(const std::string& path) const {
     if (path.empty())
         return false;
 
@@ -46,29 +40,24 @@ bool PathManager::pathExists(const std::string &path) const
     return fs::is_directory(fs::path(path), ec) && !ec;
 }
 
-bool PathManager::validateModelsPath() const
-{
+bool PathManager::validateModelsPath() const {
     return pathExists(modelsPath_);
 }
 
-bool PathManager::validateTrainingDataPath() const
-{
+bool PathManager::validateTrainingDataPath() const {
     return pathExists(trainingDataPath_);
 }
 
-bool PathManager::validateLearningDataPath() const
-{
+bool PathManager::validateLearningDataPath() const {
     return pathExists(learningDataPath_);
 }
 
-bool PathManager::validateResearchDataPath() const
-{
+bool PathManager::validateResearchDataPath() const {
     return pathExists(researchDataPath_);
 }
 
 // Create directories if needed
-bool PathManager::createPathIfNeeded(const std::string &path)
-{
+bool PathManager::createPathIfNeeded(const std::string& path) {
     if (path.empty())
         return false;
 
@@ -92,50 +81,41 @@ bool PathManager::createPathIfNeeded(const std::string &path)
     return fs::is_directory(path, ec) && !ec;
 }
 
-bool PathManager::ensureModelsPathExists()
-{
+bool PathManager::ensureModelsPathExists() {
     return createPathIfNeeded(modelsPath_);
 }
 
-bool PathManager::ensureTrainingDataPathExists()
-{
+bool PathManager::ensureTrainingDataPathExists() {
     return createPathIfNeeded(trainingDataPath_);
 }
 
-bool PathManager::ensureLearningDataPathExists()
-{
+bool PathManager::ensureLearningDataPathExists() {
     return createPathIfNeeded(learningDataPath_);
 }
 
-bool PathManager::ensureResearchDataPathExists()
-{
+bool PathManager::ensureResearchDataPathExists() {
     return createPathIfNeeded(researchDataPath_);
 }
 
 // Full path construction
-std::string PathManager::getFullModelPath(const std::string &modelName) const
-{
+std::string PathManager::getFullModelPath(const std::string& modelName) const {
     return (fs::path(modelsPath_) / modelName).lexically_normal().string();
 }
 
-std::string PathManager::getFullTrainingDataPath(const std::string &filename) const
-{
+std::string PathManager::getFullTrainingDataPath(const std::string& filename) const {
     return (fs::path(trainingDataPath_) / filename).lexically_normal().string();
 }
 
-std::string PathManager::getFullLearningResultPath(const std::string &filename) const
-{
+std::string PathManager::getFullLearningResultPath(const std::string& filename) const {
     return (fs::path(learningDataPath_) / filename).lexically_normal().string();
 }
 
-std::string PathManager::getFullResearchDataPath(const std::string &filename) const
-{
+std::string PathManager::getFullResearchDataPath(const std::string& filename) const {
     return (fs::path(researchDataPath_) / filename).lexically_normal().string();
 }
 
 // Reset paths to defaults
-void PathManager::resetToDefaults()
-{
+void PathManager::resetToDefaults() {
     // Project-relative default directories
     modelsPath_ = "data/models";
     trainingDataPath_ = "data/training";
@@ -144,24 +124,22 @@ void PathManager::resetToDefaults()
 }
 
 // Status reporting
-std::string PathManager::describe() const
-{
+std::string PathManager::describe() const {
     std::ostringstream stream;
 
     stream << "PathManager Status\n";
     stream << "------------------\n";
 
-    stream << "Models Path:        " << modelsPath_
-           << " [" << (validateModelsPath() ? "Valid" : "Missing") << "]\n";
+    stream << "Models Path:        " << modelsPath_ << " [" << (validateModelsPath() ? "Valid" : "Missing") << "]\n";
 
-    stream << "Training Data Path: " << trainingDataPath_
-           << " [" << (validateTrainingDataPath() ? "Valid" : "Missing") << "]\n";
+    stream << "Training Data Path: " << trainingDataPath_ << " [" << (validateTrainingDataPath() ? "Valid" : "Missing")
+           << "]\n";
 
-    stream << "Learning Data Path: " << learningDataPath_
-           << " [" << (validateLearningDataPath() ? "Valid" : "Missing") << "]\n";
+    stream << "Learning Data Path: " << learningDataPath_ << " [" << (validateLearningDataPath() ? "Valid" : "Missing")
+           << "]\n";
 
-    stream << "Research Data Path: " << researchDataPath_
-           << " [" << (validateResearchDataPath() ? "Valid" : "Missing") << "]\n";
+    stream << "Research Data Path: " << researchDataPath_ << " [" << (validateResearchDataPath() ? "Valid" : "Missing")
+           << "]\n";
 
     return stream.str();
 }

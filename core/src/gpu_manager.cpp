@@ -8,34 +8,29 @@
 namespace {
 constexpr int DefaultKernelMemoryMB = 128;
 
-int memoryRequired(const ResourceRequest &request)
-{
-    return request.estimatedMemoryMB > 0
-        ? request.estimatedMemoryMB
-        : DefaultKernelMemoryMB;
+int memoryRequired(const ResourceRequest& request) {
+    return request.estimatedMemoryMB > 0 ? request.estimatedMemoryMB : DefaultKernelMemoryMB;
 }
 } // namespace
 
-GPUManager::GPUManager()
-{
+GPUManager::GPUManager() {
     resourcePool_.totalMemoryMB = 1024;
     resourcePool_.availableMemoryMB = 1024;
     resourcePool_.maxConcurrentKernels = 4;
     resourcePool_.currentRunningKernels = 0;
 }
 
-GPUManager::~GPUManager()
-{
+GPUManager::~GPUManager() {
     shuttingDown_ = true;
 
     // The manager does not own the kernels. Clear callbacks before requesting
     // cancellation so they cannot call back into an object being destroyed.
-    std::vector<IComputeKernel *> runningKernels;
+    std::vector<IComputeKernel*> runningKernels;
     runningKernels.reserve(kernelQueue_.size());
 
-    for (const auto &request : kernelQueue_) {
+    for (const auto& request : kernelQueue_) {
         if (request.isRunning && request.resource.kernel != nullptr) {
-            IComputeKernel *kernel = request.resource.kernel;
+            IComputeKernel* kernel = request.resource.kernel;
             kernel->setExecutionProgressCallback({});
             kernel->setExecutionCompletedCallback({});
             kernel->setExecutionFailedCallback({});
@@ -46,17 +41,13 @@ GPUManager::~GPUManager()
 
     kernelQueue_.clear();
 
-    for (IComputeKernel *kernel : runningKernels) {
+    for (IComputeKernel* kernel : runningKernels) {
         kernel->cancel();
     }
 }
 
-void GPUManager::setResourcePool(
-    int totalMemoryMB,
-    int maxConcurrentKernels)
-{
-    if (totalMemoryMB < 0 || maxConcurrentKernels < 0 ||
-        resourcePool_.currentRunningKernels != 0) {
+void GPUManager::setResourcePool(int totalMemoryMB, int maxConcurrentKernels) {
+    if (totalMemoryMB < 0 || maxConcurrentKernels < 0 || resourcePool_.currentRunningKernels != 0) {
         return;
     }
 
@@ -71,17 +62,13 @@ void GPUManager::setResourcePool(
     processQueue();
 }
 
-ResourcePool GPUManager::getResourcePool() const
-{
+ResourcePool GPUManager::getResourcePool() const {
     return resourcePool_;
 }
 
-bool GPUManager::submitKernel(const ResourceRequest &request)
-{
-    if (shuttingDown_ || request.kernel == nullptr ||
-        request.kernelId.empty() || request.estimatedMemoryMB < 0 ||
-        memoryRequired(request) > resourcePool_.totalMemoryMB ||
-        findKernel(request.kernelId) != nullptr) {
+bool GPUManager::submitKernel(const ResourceRequest& request) {
+    if (shuttingDown_ || request.kernel == nullptr || request.kernelId.empty() || request.estimatedMemoryMB < 0 ||
+        memoryRequired(request) > resourcePool_.totalMemoryMB || findKernel(request.kernelId) != nullptr) {
         if (resourceDeniedCallback_) {
             resourceDeniedCallback_(request.kernelId);
         }
@@ -100,21 +87,16 @@ bool GPUManager::submitKernel(const ResourceRequest &request)
     return true;
 }
 
-bool GPUManager::cancelKernel(const std::string &kernelId)
-{
-    auto *request = findKernel(kernelId);
+bool GPUManager::cancelKernel(const std::string& kernelId) {
+    auto* request = findKernel(kernelId);
     if (request == nullptr) {
         return false;
     }
 
     if (request->isQueued && !request->isRunning) {
         kernelQueue_.erase(
-            std::remove_if(
-                kernelQueue_.begin(),
-                kernelQueue_.end(),
-                [&kernelId](const KernelRequest &item) {
-                    return item.resource.kernelId == kernelId;
-                }),
+            std::remove_if(kernelQueue_.begin(), kernelQueue_.end(),
+                           [&kernelId](const KernelRequest& item) { return item.resource.kernelId == kernelId; }),
             kernelQueue_.end());
 
         if (kernelCancelledCallback_) {
@@ -133,12 +115,11 @@ bool GPUManager::cancelKernel(const std::string &kernelId)
     return false;
 }
 
-bool GPUManager::cancelAllKernels()
-{
+bool GPUManager::cancelAllKernels() {
     std::vector<std::string> queuedIds;
-    std::vector<IComputeKernel *> runningKernels;
+    std::vector<IComputeKernel*> runningKernels;
 
-    for (const auto &request : kernelQueue_) {
+    for (const auto& request : kernelQueue_) {
         if (request.isRunning && request.resource.kernel != nullptr) {
             runningKernels.push_back(request.resource.kernel);
         } else if (request.isQueued) {
@@ -147,21 +128,17 @@ bool GPUManager::cancelAllKernels()
     }
 
     kernelQueue_.erase(
-        std::remove_if(
-            kernelQueue_.begin(),
-            kernelQueue_.end(),
-            [](const KernelRequest &request) {
-                return request.isQueued && !request.isRunning;
-            }),
+        std::remove_if(kernelQueue_.begin(), kernelQueue_.end(),
+                       [](const KernelRequest& request) { return request.isQueued && !request.isRunning; }),
         kernelQueue_.end());
 
-    for (const auto &kernelId : queuedIds) {
+    for (const auto& kernelId : queuedIds) {
         if (kernelCancelledCallback_) {
             kernelCancelledCallback_(kernelId);
         }
     }
 
-    for (IComputeKernel *kernel : runningKernels) {
+    for (IComputeKernel* kernel : runningKernels) {
         kernel->cancel();
     }
 
@@ -169,35 +146,25 @@ bool GPUManager::cancelAllKernels()
     return true;
 }
 
-bool GPUManager::isKernelRunning(const std::string &kernelId) const
-{
-    const auto *request = findKernel(kernelId);
+bool GPUManager::isKernelRunning(const std::string& kernelId) const {
+    const auto* request = findKernel(kernelId);
     return request != nullptr && request->isRunning;
 }
 
-bool GPUManager::isResourceAvailable(const ResourceRequest &request) const
-{
-    return request.kernel != nullptr &&
-           !request.kernelId.empty() &&
-           request.estimatedMemoryMB >= 0 &&
-           memoryRequired(request) <= resourcePool_.totalMemoryMB &&
-           canAllocate(request);
+bool GPUManager::isResourceAvailable(const ResourceRequest& request) const {
+    return request.kernel != nullptr && !request.kernelId.empty() && request.estimatedMemoryMB >= 0 &&
+           memoryRequired(request) <= resourcePool_.totalMemoryMB && canAllocate(request);
 }
 
-int GPUManager::getQueueSize() const
-{
-    return static_cast<int>(std::count_if(
-        kernelQueue_.begin(),
-        kernelQueue_.end(),
-        [](const KernelRequest &request) {
-            return request.isQueued && !request.isRunning;
-        }));
+int GPUManager::getQueueSize() const {
+    return static_cast<int>(std::count_if(kernelQueue_.begin(), kernelQueue_.end(), [](const KernelRequest& request) {
+        return request.isQueued && !request.isRunning;
+    }));
 }
 
-std::vector<std::string> GPUManager::getRunningKernels() const
-{
+std::vector<std::string> GPUManager::getRunningKernels() const {
     std::vector<std::string> running;
-    for (const auto &request : kernelQueue_) {
+    for (const auto& request : kernelQueue_) {
         if (request.isRunning) {
             running.push_back(request.resource.kernelId);
         }
@@ -205,11 +172,8 @@ std::vector<std::string> GPUManager::getRunningKernels() const
     return running;
 }
 
-void GPUManager::setPriority(
-    const std::string &kernelId,
-    ComputePriority priority)
-{
-    auto *request = findKernel(kernelId);
+void GPUManager::setPriority(const std::string& kernelId, ComputePriority priority) {
+    auto* request = findKernel(kernelId);
     if (request != nullptr && request->isQueued && !request->isRunning) {
         request->resource.priority = priority;
         sortQueueByPriority();
@@ -217,73 +181,56 @@ void GPUManager::setPriority(
     }
 }
 
-int GPUManager::getUsedMemoryMB() const
-{
+int GPUManager::getUsedMemoryMB() const {
     return resourcePool_.totalMemoryMB - resourcePool_.availableMemoryMB;
 }
 
-int GPUManager::getAvailableMemoryMB() const
-{
+int GPUManager::getAvailableMemoryMB() const {
     return resourcePool_.availableMemoryMB;
 }
 
-int GPUManager::getRunningKernelCount() const
-{
+int GPUManager::getRunningKernelCount() const {
     return resourcePool_.currentRunningKernels;
 }
 
-int GPUManager::getQueuedKernelCount() const
-{
+int GPUManager::getQueuedKernelCount() const {
     return getQueueSize();
 }
 
-void GPUManager::setKernelStartedCallback(KernelStartedCallback callback)
-{
+void GPUManager::setKernelStartedCallback(KernelStartedCallback callback) {
     kernelStartedCallback_ = std::move(callback);
 }
 
-void GPUManager::setKernelProgressCallback(KernelProgressCallback callback)
-{
+void GPUManager::setKernelProgressCallback(KernelProgressCallback callback) {
     kernelProgressCallback_ = std::move(callback);
 }
 
-void GPUManager::setKernelCompletedCallback(KernelCompletedCallback callback)
-{
+void GPUManager::setKernelCompletedCallback(KernelCompletedCallback callback) {
     kernelCompletedCallback_ = std::move(callback);
 }
 
-void GPUManager::setKernelFailedCallback(KernelFailedCallback callback)
-{
+void GPUManager::setKernelFailedCallback(KernelFailedCallback callback) {
     kernelFailedCallback_ = std::move(callback);
 }
 
-void GPUManager::setKernelCancelledCallback(KernelCancelledCallback callback)
-{
+void GPUManager::setKernelCancelledCallback(KernelCancelledCallback callback) {
     kernelCancelledCallback_ = std::move(callback);
 }
 
-void GPUManager::setResourceAllocatedCallback(
-    ResourceAllocatedCallback callback)
-{
+void GPUManager::setResourceAllocatedCallback(ResourceAllocatedCallback callback) {
     resourceAllocatedCallback_ = std::move(callback);
 }
 
-void GPUManager::setResourceDeniedCallback(ResourceDeniedCallback callback)
-{
+void GPUManager::setResourceDeniedCallback(ResourceDeniedCallback callback) {
     resourceDeniedCallback_ = std::move(callback);
 }
 
-void GPUManager::setResourcesAvailableCallback(
-    ResourcesAvailableCallback callback)
-{
+void GPUManager::setResourcesAvailableCallback(ResourcesAvailableCallback callback) {
     resourcesAvailableCallback_ = std::move(callback);
 }
 
-void GPUManager::onKernelCompleted(
-    const std::string &kernelId,
-    const OutputMap &output)
-{
-    const auto *request = findKernel(kernelId);
+void GPUManager::onKernelCompleted(const std::string& kernelId, const OutputMap& output) {
+    const auto* request = findKernel(kernelId);
     if (request == nullptr || !request->isRunning) {
         return;
     }
@@ -291,12 +238,8 @@ void GPUManager::onKernelCompleted(
     releaseResources(kernelId);
 
     kernelQueue_.erase(
-        std::remove_if(
-            kernelQueue_.begin(),
-            kernelQueue_.end(),
-            [&kernelId](const KernelRequest &item) {
-                return item.resource.kernelId == kernelId;
-            }),
+        std::remove_if(kernelQueue_.begin(), kernelQueue_.end(),
+                       [&kernelId](const KernelRequest& item) { return item.resource.kernelId == kernelId; }),
         kernelQueue_.end());
 
     if (kernelCompletedCallback_) {
@@ -306,11 +249,8 @@ void GPUManager::onKernelCompleted(
     processQueue();
 }
 
-void GPUManager::onKernelFailed(
-    const std::string &kernelId,
-    const std::string &error)
-{
-    const auto *request = findKernel(kernelId);
+void GPUManager::onKernelFailed(const std::string& kernelId, const std::string& error) {
+    const auto* request = findKernel(kernelId);
     if (request == nullptr || !request->isRunning) {
         return;
     }
@@ -318,12 +258,8 @@ void GPUManager::onKernelFailed(
     releaseResources(kernelId);
 
     kernelQueue_.erase(
-        std::remove_if(
-            kernelQueue_.begin(),
-            kernelQueue_.end(),
-            [&kernelId](const KernelRequest &item) {
-                return item.resource.kernelId == kernelId;
-            }),
+        std::remove_if(kernelQueue_.begin(), kernelQueue_.end(),
+                       [&kernelId](const KernelRequest& item) { return item.resource.kernelId == kernelId; }),
         kernelQueue_.end());
 
     if (kernelFailedCallback_) {
@@ -333,9 +269,8 @@ void GPUManager::onKernelFailed(
     processQueue();
 }
 
-void GPUManager::onKernelCancelled(const std::string &kernelId)
-{
-    const auto *request = findKernel(kernelId);
+void GPUManager::onKernelCancelled(const std::string& kernelId) {
+    const auto* request = findKernel(kernelId);
     if (request == nullptr || !request->isRunning) {
         return;
     }
@@ -343,12 +278,8 @@ void GPUManager::onKernelCancelled(const std::string &kernelId)
     releaseResources(kernelId);
 
     kernelQueue_.erase(
-        std::remove_if(
-            kernelQueue_.begin(),
-            kernelQueue_.end(),
-            [&kernelId](const KernelRequest &item) {
-                return item.resource.kernelId == kernelId;
-            }),
+        std::remove_if(kernelQueue_.begin(), kernelQueue_.end(),
+                       [&kernelId](const KernelRequest& item) { return item.resource.kernelId == kernelId; }),
         kernelQueue_.end());
 
     if (kernelCancelledCallback_) {
@@ -358,8 +289,7 @@ void GPUManager::onKernelCancelled(const std::string &kernelId)
     processQueue();
 }
 
-void GPUManager::processQueue()
-{
+void GPUManager::processQueue() {
     if (shuttingDown_) {
         return;
     }
@@ -378,14 +308,13 @@ void GPUManager::processQueue()
         bool startedOne = false;
 
         for (std::size_t i = 0; i < kernelQueue_.size(); ++i) {
-            KernelRequest &request = kernelQueue_[i];
+            KernelRequest& request = kernelQueue_[i];
 
-            if (!request.isQueued || request.isRunning ||
-                !canAllocate(request.resource)) {
+            if (!request.isQueued || request.isRunning || !canAllocate(request.resource)) {
                 continue;
             }
 
-            IComputeKernel *kernel = request.resource.kernel;
+            IComputeKernel* kernel = request.resource.kernel;
             const std::string kernelId = request.resource.kernelId;
             if (kernel == nullptr) {
                 continue;
@@ -395,33 +324,29 @@ void GPUManager::processQueue()
             // callbacks, so synchronous completion sees a consistent state.
             request.isQueued = false;
             request.isRunning = true;
-            kernel->setExecutionProgressCallback(
-                [this, kernelId](double progress) {
-                    if (!shuttingDown_ && kernelProgressCallback_) {
-                        kernelProgressCallback_(kernelId, progress);
-                    }
-                });
+            kernel->setExecutionProgressCallback([this, kernelId](double progress) {
+                if (!shuttingDown_ && kernelProgressCallback_) {
+                    kernelProgressCallback_(kernelId, progress);
+                }
+            });
 
-            kernel->setExecutionCompletedCallback(
-                [this, kernelId]() {
-                    if (!shuttingDown_) {
-                        onKernelCompleted(kernelId, OutputMap{});
-                    }
-                });
+            kernel->setExecutionCompletedCallback([this, kernelId]() {
+                if (!shuttingDown_) {
+                    onKernelCompleted(kernelId, OutputMap{});
+                }
+            });
 
-            kernel->setExecutionFailedCallback(
-                [this, kernelId](const std::string &error) {
-                    if (!shuttingDown_) {
-                        onKernelFailed(kernelId, error);
-                    }
-                });
+            kernel->setExecutionFailedCallback([this, kernelId](const std::string& error) {
+                if (!shuttingDown_) {
+                    onKernelFailed(kernelId, error);
+                }
+            });
 
-            kernel->setExecutionCancelledCallback(
-                [this, kernelId]() {
-                    if (!shuttingDown_) {
-                        onKernelCancelled(kernelId);
-                    }
-                });
+            kernel->setExecutionCancelledCallback([this, kernelId]() {
+                if (!shuttingDown_) {
+                    onKernelCancelled(kernelId);
+                }
+            });
 
             allocateResources(request);
 
@@ -433,7 +358,7 @@ void GPUManager::processQueue()
             if (isKernelRunning(kernelId)) {
                 try {
                     kernel->execute(IComputeKernel::InputMap{});
-                } catch (const std::exception &error) {
+                } catch (const std::exception& error) {
                     onKernelFailed(kernelId, error.what());
                 } catch (...) {
                     onKernelFailed(kernelId, "Unknown exception from kernel execution");
@@ -452,34 +377,23 @@ void GPUManager::processQueue()
     processingQueue_ = false;
 }
 
-GPUManager::KernelRequest *GPUManager::findKernel(
-    const std::string &kernelId)
-{
-    const auto it = std::find_if(
-        kernelQueue_.begin(),
-        kernelQueue_.end(),
-        [&kernelId](const KernelRequest &request) {
-            return request.resource.kernelId == kernelId;
-        });
+GPUManager::KernelRequest* GPUManager::findKernel(const std::string& kernelId) {
+    const auto it = std::find_if(kernelQueue_.begin(), kernelQueue_.end(), [&kernelId](const KernelRequest& request) {
+        return request.resource.kernelId == kernelId;
+    });
 
     return it != kernelQueue_.end() ? &(*it) : nullptr;
 }
 
-const GPUManager::KernelRequest *GPUManager::findKernel(
-    const std::string &kernelId) const
-{
-    const auto it = std::find_if(
-        kernelQueue_.begin(),
-        kernelQueue_.end(),
-        [&kernelId](const KernelRequest &request) {
-            return request.resource.kernelId == kernelId;
-        });
+const GPUManager::KernelRequest* GPUManager::findKernel(const std::string& kernelId) const {
+    const auto it = std::find_if(kernelQueue_.begin(), kernelQueue_.end(), [&kernelId](const KernelRequest& request) {
+        return request.resource.kernelId == kernelId;
+    });
 
     return it != kernelQueue_.end() ? &(*it) : nullptr;
 }
 
-void GPUManager::allocateResources(KernelRequest &request)
-{
+void GPUManager::allocateResources(KernelRequest& request) {
     const int memory = memoryRequired(request.resource);
     resourcePool_.availableMemoryMB -= memory;
     ++resourcePool_.currentRunningKernels;
@@ -489,21 +403,17 @@ void GPUManager::allocateResources(KernelRequest &request)
     }
 }
 
-void GPUManager::releaseResources(const std::string &kernelId)
-{
-    auto *request = findKernel(kernelId);
+void GPUManager::releaseResources(const std::string& kernelId) {
+    auto* request = findKernel(kernelId);
     if (request == nullptr || !request->isRunning) {
         return;
     }
 
     const int memory = memoryRequired(request->resource);
 
-    resourcePool_.availableMemoryMB = std::min(
-        resourcePool_.totalMemoryMB,
-        resourcePool_.availableMemoryMB + memory);
+    resourcePool_.availableMemoryMB = std::min(resourcePool_.totalMemoryMB, resourcePool_.availableMemoryMB + memory);
 
-    resourcePool_.currentRunningKernels =
-        std::max(0, resourcePool_.currentRunningKernels - 1);
+    resourcePool_.currentRunningKernels = std::max(0, resourcePool_.currentRunningKernels - 1);
 
     request->isRunning = false;
 
@@ -512,30 +422,23 @@ void GPUManager::releaseResources(const std::string &kernelId)
     }
 }
 
-bool GPUManager::canAllocate(const ResourceRequest &request) const
-{
+bool GPUManager::canAllocate(const ResourceRequest& request) const {
     if (request.estimatedMemoryMB < 0) {
         return false;
     }
 
     const int memory = memoryRequired(request);
     return memory <= resourcePool_.totalMemoryMB &&
-           resourcePool_.currentRunningKernels <
-               resourcePool_.maxConcurrentKernels &&
+           resourcePool_.currentRunningKernels < resourcePool_.maxConcurrentKernels &&
            resourcePool_.availableMemoryMB >= memory;
 }
 
-void GPUManager::sortQueueByPriority()
-{
-    std::stable_sort(
-        kernelQueue_.begin(),
-        kernelQueue_.end(),
-        [](const KernelRequest &a, const KernelRequest &b) {
-            if (a.isRunning != b.isRunning) {
-                return a.isRunning;
-            }
+void GPUManager::sortQueueByPriority() {
+    std::stable_sort(kernelQueue_.begin(), kernelQueue_.end(), [](const KernelRequest& a, const KernelRequest& b) {
+        if (a.isRunning != b.isRunning) {
+            return a.isRunning;
+        }
 
-            return static_cast<int>(a.resource.priority) >
-                   static_cast<int>(b.resource.priority);
-        });
+        return static_cast<int>(a.resource.priority) > static_cast<int>(b.resource.priority);
+    });
 }
