@@ -1,13 +1,13 @@
 #include "data_validator.hpp"
 
 #include <algorithm>
-#include <sstream>
-#include <iomanip>
 #include <cctype>
+#include <iomanip>
+#include <sstream>
 
 // SHA256 implementation (simple version - for production use a proper library)
-#include <string>
 #include <cstring>
+#include <string>
 
 // Simple SHA256 hash computation (truncated for brevity - in production use a proper crypto library)
 static std::string sha256(const std::string& input) {
@@ -20,47 +20,48 @@ static std::string sha256(const std::string& input) {
     return ss.str();
 }
 
-DataValidator::DataValidator() {
-}
+DataValidator::DataValidator() {}
 
 bool DataValidator::validateRecord(DataRecord& record, const CrawlConfig& config) {
     // Stage 1: Format validation
     if (!validateFormat_(record)) {
-        if (onFailed_) onFailed_("Invalid format - missing required fields");
+        if (onFailed_)
+            onFailed_("Invalid format - missing required fields");
         return false;
     }
-    
+
     // Stage 2: Content validation
     if (!validateContent_(record, config)) {
         return false;
     }
-    
+
     // Stage 3: Duplication detection
     if (config.deduplicationEnabled) {
         if (!validateDuplication_(record)) {
             return false;
         }
     }
-    
+
     record.validationScore = 100;
     return true;
 }
 
 std::vector<DataRecord> DataValidator::validateBatch(const std::vector<DataRecord>& batch, const CrawlConfig& config) {
     std::vector<DataRecord> validRecords;
-    
+
     lastStats_.totalRecords = batch.size();
     lastStats_.validRecords = 0;
     lastStats_.invalidRecords = 0;
     lastStats_.duplicateRecords = 0;
     lastStats_.oversizedRecords = 0;
     lastStats_.undersizedRecords = 0;
-    
+
     for (size_t i = 0; i < batch.size(); ++i) {
         DataRecord record = batch[i];
-        
-        if (onProgress_) onProgress_(i + 1, batch.size());
-        
+
+        if (onProgress_)
+            onProgress_(i + 1, batch.size());
+
         if (validateRecord(record, config)) {
             validRecords.push_back(record);
             lastStats_.validRecords++;
@@ -75,7 +76,7 @@ std::vector<DataRecord> DataValidator::validateBatch(const std::vector<DataRecor
             }
         }
     }
-    
+
     return validRecords;
 }
 
@@ -98,7 +99,7 @@ bool DataValidator::validateFormat_(const DataRecord& record) {
 
 bool DataValidator::validateContent_(DataRecord& record, const CrawlConfig& config) {
     int contentSize = record.getContentSize();
-    
+
     // Check size bounds
     if (contentSize < config.minContentSize) {
         lastStats_.undersizedRecords++;
@@ -108,22 +109,24 @@ bool DataValidator::validateContent_(DataRecord& record, const CrawlConfig& conf
         lastStats_.oversizedRecords++;
         return false;
     }
-    
+
     // Check encoding
     if (!isValidEncoding_(record.content)) {
-        if (onFailed_) onFailed_("Invalid character encoding");
+        if (onFailed_)
+            onFailed_("Invalid character encoding");
         return false;
     }
-    
+
     // Check for suspicious patterns (spam, bot-generated content)
     if (containsSuspiciousPatterns_(record.content)) {
-        if (onFailed_) onFailed_("Content contains suspicious patterns");
+        if (onFailed_)
+            onFailed_("Content contains suspicious patterns");
         return false;
     }
-    
+
     // Compute content hash
     record.contentHash = computeHash_(record.content);
-    
+
     return true;
 }
 
@@ -132,7 +135,7 @@ bool DataValidator::validateDuplication_(DataRecord& record) {
         record.isDuplicate = true;
         return false;
     }
-    
+
     seenHashes_.push_back(record.contentHash);
     return true;
 }
@@ -149,7 +152,7 @@ bool DataValidator::isValidEncoding_(const std::string& text) {
             controlChars++;
         }
     }
-    
+
     // Allow some control chars (tabs, newlines) but flag excessive ones
     return controlChars < static_cast<int>(text.size() * 0.1);
 }
@@ -170,7 +173,7 @@ bool DataValidator::containsSuspiciousPatterns_(const std::string& text) {
             }
         }
     }
-    
+
     // Check for excessive URLs
     int urlCount = 0;
     size_t pos = 0;
@@ -186,15 +189,16 @@ bool DataValidator::containsSuspiciousPatterns_(const std::string& text) {
     if (urlCount > static_cast<int>(text.size() / 100)) {
         return true;
     }
-    
+
     // Check for excessive whitespace
     int spaces = 0;
     for (char c : text) {
-        if (c == ' ') spaces++;
+        if (c == ' ')
+            spaces++;
     }
     if (spaces > static_cast<int>(text.size() * 0.5)) {
         return true;
     }
-    
+
     return false;
 }

@@ -1,51 +1,56 @@
 #ifndef DATA_CONSTRAINTS_H
 #define DATA_CONSTRAINTS_H
 
-#include <string>
 #include <sstream>
+#include <string>
 
 class DataConstraints {
-public:
+  public:
     // Constructor with default sensible values
     // Max files to load in one batch
     // Delay between batches (ms)
     // -1 = unlimited, otherwise cap total
     // Delay between individual file loads (ms)
-    explicit DataConstraints(
-        int maxFilesPerBatch = 20,
-        int batchDelayMs = 2000,
-        int maxTotalFiles = -1,
-        int perFileDelayMs = 500
-    )
-        : maxFilesPerBatch_(maxFilesPerBatch),
-          batchDelayMs_(batchDelayMs),
-          maxTotalFiles_(maxTotalFiles),
-          perFileDelayMs_(perFileDelayMs),
-          randomizeDelays_(true)
-    {}
+    explicit DataConstraints(int maxFilesPerBatch = 20, int batchDelayMs = 2000, int maxTotalFiles = -1,
+                             int perFileDelayMs = 500)
+        : maxFilesPerBatch_(maxFilesPerBatch), batchDelayMs_(batchDelayMs), maxTotalFiles_(maxTotalFiles),
+          perFileDelayMs_(perFileDelayMs), randomizeDelays_(true) {}
 
     // Getters
-    int getMaxFilesPerBatch() const { return maxFilesPerBatch_; }
-    int getBatchDelayMs() const { return batchDelayMs_; }
-    int getMaxTotalFiles() const { return maxTotalFiles_; }
-    int getPerFileDelayMs() const { return perFileDelayMs_; }
-    bool isRandomizingDelays() const { return randomizeDelays_; }
+    int getMaxFilesPerBatch() const {
+        return maxFilesPerBatch_;
+    }
+    int getBatchDelayMs() const {
+        return batchDelayMs_;
+    }
+    int getMaxTotalFiles() const {
+        return maxTotalFiles_;
+    }
+    int getPerFileDelayMs() const {
+        return perFileDelayMs_;
+    }
+    bool isRandomizingDelays() const {
+        return randomizeDelays_;
+    }
 
     // Setters
     void setMaxFilesPerBatch(int max) {
-        if (max > 0) maxFilesPerBatch_ = max;
+        if (max > 0)
+            maxFilesPerBatch_ = max;
     }
 
     void setBatchDelayMs(int delayMs) {
-        if (delayMs >= 0) batchDelayMs_ = delayMs;
+        if (delayMs >= 0)
+            batchDelayMs_ = delayMs;
     }
 
     void setMaxTotalFiles(int max) {
-        maxTotalFiles_ = max;  // -1 means unlimited
+        maxTotalFiles_ = max; // -1 means unlimited
     }
 
     void setPerFileDelayMs(int delayMs) {
-        if (delayMs >= 0) perFileDelayMs_ = delayMs;
+        if (delayMs >= 0)
+            perFileDelayMs_ = delayMs;
     }
 
     void setRandomizeDelays(bool randomize) {
@@ -59,14 +64,9 @@ public:
         desc << "DataConstraints:\n";
         desc << "  Max files per batch: " << maxFilesPerBatch_ << "\n";
         desc << "  Delay between batches: " << batchDelayMs_ << " ms\n";
-        desc << "  Max total files: "
-             << (maxTotalFiles_ < 0
-                 ? "unlimited"
-                 : std::to_string(maxTotalFiles_))
-             << "\n";
+        desc << "  Max total files: " << (maxTotalFiles_ < 0 ? "unlimited" : std::to_string(maxTotalFiles_)) << "\n";
         desc << "  Per-file delay: " << perFileDelayMs_ << " ms\n";
-        desc << "  Randomize delays: "
-             << (randomizeDelays_ ? "yes" : "no") << "\n";
+        desc << "  Randomize delays: " << (randomizeDelays_ ? "yes" : "no") << "\n";
 
         return desc.str();
     }
@@ -88,7 +88,7 @@ public:
         return DataConstraints(20, 100, 20, 50);
     }
 
-private:
+  private:
     int maxFilesPerBatch_;
     int batchDelayMs_;
     int maxTotalFiles_;
