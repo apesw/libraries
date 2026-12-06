@@ -1,15 +1,17 @@
 #ifndef DATA_COLLECTOR_HPP
 #define DATA_COLLECTOR_HPP
 
+// my libraries
+#include <core> // adds orchestrator etc.
+
+// standard libraries
 #include <functional>
-#include <memory>
 #include <string>
 #include <vector>
 
+// current library
 #include "crawl_config.hpp"
 #include "data_record.hpp"
-#include "data_source_interface.hpp"
-#include "process_manager.hpp"
 
 class DataCollector {
   public:

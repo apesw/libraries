@@ -3,7 +3,7 @@
     This file uses google test, so you need to install googletest (gtest) on your system.
 */
 
-#include "orchestrator.hpp"
+#include <core>
 
 #include <gtest/gtest.h>
 

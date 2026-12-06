@@ -1,11 +1,10 @@
 #pragma once
 // support headers
-#include "data_collector.hpp"
-#include "data_processor.hpp"
+
 #include "data_constraints.hpp"
+#include "data_processor.hpp"
 #include "data_record.hpp"
 #include "data_source_interface.hpp"
 // Crawling engine headers
 #include "crawl_config.hpp"
-#include "crawler_engine.hpp"
 #include "data_validator.hpp"
