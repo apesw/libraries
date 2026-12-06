@@ -10,6 +10,8 @@ target_include_directories(core
         ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../datacollector ${CMAKE_CURRENT_BINARY_DIR}/datacollector)
+
 if(BUILD_TESTING)
     add_subdirectory(test)
 endif()

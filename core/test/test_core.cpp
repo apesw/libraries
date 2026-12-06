@@ -17,3 +17,8 @@ TEST(Orchestrator, NotInitialized) {
 
     EXPECT_FALSE(orchestrator.isInitialized());
 }
+
+TEST(Core, ExposesDataCollector) {
+    DataCollector collector;
+    EXPECT_EQ(collector.getState(), DataCollector::Idle);
+}

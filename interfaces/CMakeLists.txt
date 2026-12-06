@@ -1,14 +1,17 @@
-return()
-add_library(interface
-    
+add_library(neural_engine INTERFACE)
+
+target_include_directories(neural_engine
+    INTERFACE
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_include_directories(interface
-    PUBLIC
-        $(CMAKE_CURRENT_SOURCE_DIR)/include
+target_link_libraries(neural_engine
+    INTERFACE
+        core
+        models
+        utils
 )
 
-# target_link_libraries(interface
-#     PUBLIC
-#         Qt6::Core
-# )
+if(BUILD_TESTING)
+    add_subdirectory(test)
+endif()

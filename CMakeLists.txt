@@ -11,10 +11,6 @@ include(CTest)
 find_package(GTest REQUIRED)
 
 
-# Libraries
-add_subdirectory(interfaces)
-
-
 # Four major parts
 # Loading models
 add_subdirectory(models)
@@ -25,10 +21,6 @@ add_subdirectory(models)
 # This requires some work on implementing GPU, CPU and NPU workload detection
 # The functionality should give expectations
 add_subdirectory(core)
-
-# dataCollector
-# Requires core
-add_subdirectory(datacollector)
 
 # Trainer
 # The training part should be using script_execution
@@ -43,6 +35,9 @@ add_subdirectory(training)
 
 # Utilities
 add_subdirectory(utils)
+
+# Public facade
+add_subdirectory(interfaces)
 
 if(BUILD_TESTING)
     get_property(TEST_EXECUTABLES GLOBAL PROPERTY TEST_EXECUTABLES)

@@ -1,6 +1,10 @@
 #include <datacollector>
 #include <gtest/gtest.h>
 
-TEST(datacollector, datacollectorplaceholdertest) {
-    EXPECT_EQ(4 + 4, 8);
+TEST(DataCollector, ExposedThroughCompatibilityTarget) {
+    DataCollector collector;
+    CrawlerEngine crawler;
+
+    EXPECT_EQ(collector.getState(), DataCollector::Idle);
+    EXPECT_EQ(crawler.getState(), CrawlerEngine::Idle);
 }
