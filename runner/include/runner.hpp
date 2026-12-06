@@ -2,7 +2,7 @@
 
 namespace neural {
 
-    class runner {
-        int i = 0;
-    };
-}
+class runner {
+    int i = 0;
+};
+} // namespace neural
