@@ -1,6 +1,6 @@
-#include <utils>
 #include <gtest/gtest.h>
+#include <utils>
 
 TEST(Utils, placeholder) {
-    EXPECT_EQ(4+4, 8);
+    EXPECT_EQ(4 + 4, 8);
 }
