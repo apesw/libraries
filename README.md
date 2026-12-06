@@ -15,3 +15,8 @@ Data collection is part of `core` and is exposed by `<core>` or
 The orchestrator does not yet invoke the crawler; combining the libraries does
 not change crawler execution or process callbacks.
 Training and runner are not currently built and are not part of the facade.
+
+The experimental Python crawler can fetch a web page or Wikipedia search
+results. It emits length-prefixed UTF-8 fields on standard output for a C++
+bridge; it is not yet connected to `DataCollector` or `Orchestrator`. Website
+traversal stays on the starting origin and checks `robots.txt` by default.
