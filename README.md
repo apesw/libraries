@@ -12,6 +12,10 @@ Data collection is part of `core` and is exposed by `<core>` or
 `<datacollector>`. Existing CMake consumers can continue to link the
 `datacollector` compatibility target.
 
+When built standalone with `BUILD_TESTING=ON`, the libraries build runs its
+tests automatically. When included by another project, tests are registered
+but must be run by that project, for example with `ctest`.
+
 The orchestrator does not yet invoke the crawler; combining the libraries does
 not change crawler execution or process callbacks.
 Training and runner are not currently built and are not part of the facade.

@@ -39,7 +39,7 @@ add_subdirectory(utils)
 # Public facade
 add_subdirectory(interfaces)
 
-if(BUILD_TESTING)
+if(BUILD_TESTING AND PROJECT_IS_TOP_LEVEL)
     get_property(TEST_EXECUTABLES GLOBAL PROPERTY TEST_EXECUTABLES)
 
     add_custom_target(run_tests ALL
