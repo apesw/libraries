@@ -4,7 +4,7 @@ add_library(utils
 
 target_include_directories(utils
     PUBLIC
-        $(CMAKE_CURRENT_SOURCE_DIR)/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 add_subdirectory(test)
