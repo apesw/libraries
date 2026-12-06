@@ -1,5 +1,3 @@
-return()
-# Still a qt version. Need to build a general executor
 add_library(models
     src/byte_model.cpp
     
